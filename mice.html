@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>농어촌 MICE 운영기법 기말고사 완벽 대비 마스터</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Noto Sans KR & Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 빈칸 뚫기 스타일 */
+        .cloze-blank {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0.1rem 0.45rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            border-bottom: 2px dashed #64748b;
+            display: inline-block;
+            font-weight: 700;
+        }
+        .cloze-blank:hover {
+            background-color: #94a3b8;
+        }
+        .cloze-blank.revealed {
+            background-color: #d1fae5;
+            color: #065f46;
+            border-bottom: 2px solid #10b981;
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 (Sticky) -->
+    <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- 타이틀 & 시험 정보 -->
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+                            12월 12일(토) 11:00~12:00
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+                            글로벌경영대학 대강당
+                        </span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight flex items-center gap-2">
+                        <span>농어촌 MICE 운영기법</span>
+                        <span class="text-emerald-400 font-bold text-sm sm:text-base">기말고사 완벽 대비</span>
+                    </h1>
+                </div>
+
+                <!-- 학습 현황 대시보드 미니 배지 -->
+                <div class="flex items-center gap-3 sm:gap-4 bg-navy-800/90 px-3.5 py-2 rounded-xl border border-slate-700/80">
+                    <div class="flex flex-col">
+                        <span class="text-[11px] text-slate-400 font-medium">문제 풀이 진도</span>
+                        <div class="flex items-center gap-2">
+                            <span id="header-progress-text" class="text-sm font-bold text-emerald-400">0 / 36문항</span>
+                            <div class="w-16 sm:w-20 h-2 bg-slate-700 rounded-full overflow-hidden">
+                                <div id="header-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-7 w-[1px] bg-slate-700"></div>
+                    <button onclick="switchTab('wrong')" class="flex items-center gap-1.5 text-left hover:opacity-80 transition">
+                        <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
+                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">오답·북마크</div>
+                            <div id="header-bookmark-count" class="text-sm font-bold text-amber-300">0개</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4대 학습 모드 내비게이션 탭 -->
+            <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 mt-3 sm:mt-4 pt-3 border-t border-slate-800">
+                <button onclick="switchTab('notes')" id="tab-notes" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-md">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>1. 핵심 암기노트</span>
+                </button>
+                <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-navy-800 text-slate-300 hover:bg-slate-700">
+                    <i data-lucide="check-square" class="w-4 h-4"></i>
+                    <span>2. 예상문제 풀이</span>
+                </button>
+                <button onclick="switchTab('mock')" id="tab-mock" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-navy-800 text-slate-300 hover:bg-slate-700">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    <span>3. 실전 모의고사</span>
+                </button>
+                <button onclick="switchTab('wrong')" id="tab-wrong" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-navy-800 text-slate-300 hover:bg-slate-700">
+                    <i data-lucide="star" class="w-4 h-4"></i>
+                    <span>4. 오답·취약 암기장</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 컨테이너 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- ========================================================= -->
+        <!-- 모드 1: 단원별 핵심 암기노트 (요약 & 표 + 빈칸 뚫기) -->
+        <!-- ========================================================= -->
+        <section id="view-notes" class="space-y-6">
+            <!-- 상단 컨트롤 바 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full inline-block"></span>
+                        공지된 시험범위 전 단원 요약 & 필수 암기 표 (9장~14장)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">교수님 공지 페이지(p.51~p.87)의 핵심 키워드와 표를 완벽 정리했습니다.</p>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <button id="toggle-cloze-btn" onclick="toggleClozeMode()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all bg-navy-900 text-white hover:bg-navy-800 shadow-sm">
+                        <i data-lucide="eye-off" class="w-4 h-4 text-emerald-400"></i>
+                        <span id="cloze-btn-label">핵심 키워드 가리기 (빈칸 암기)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 장별 빠른 이동 앵커 -->
+            <div class="flex flex-wrap gap-2">
+                <button onclick="scrollToChapter('ch9')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">제9장 (p.51~55)</button>
+                <button onclick="scrollToChapter('ch10')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">제10장 (p.57~61)</button>
+                <button onclick="scrollToChapter('ch11')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">제11장 (p.62~66)</button>
+                <button onclick="scrollToChapter('ch12')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">제12장 (p.67~70)</button>
+                <button onclick="scrollToChapter('ch13')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">제13장 (p.75~80)</button>
+                <button onclick="scrollToChapter('ch14')" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:border-emerald-500 hover:text-emerald-700 transition">제14장 (p.81~87)</button>
+            </div>
+
+            <!-- 암기노트 콘텐츠 영역 (JS로 렌더링) -->
+            <div id="notes-container" class="space-y-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 모드 2: 실전 기출·예상문제 풀이 (객관식 & 서술형/단답형) -->
+        <!-- ========================================================= -->
+        <section id="view-practice" class="hidden space-y-5">
+            <!-- 필터 바 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-extrabold text-navy-900">단원별·유형별 실전 예상문제 풀이 (총 36문항)</h2>
+                    <button onclick="resetPracticeAnswers()" class="self-start sm:self-auto text-xs font-semibold text-slate-500 hover:text-rose-600 flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 풀이 기록 초기화
+                    </button>
+                </div>
+
+                <!-- 장별 필터 -->
+                <div class="flex flex-wrap gap-1.5" id="chapter-filter-group">
+                    <button onclick="setPracticeChapter('all')" data-ch="all" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white">전체 (36)</button>
+                    <button onclick="setPracticeChapter('9')" data-ch="9" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">9장 MICE운영</button>
+                    <button onclick="setPracticeChapter('10')" data-ch="10" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">10장 문화·축제·베뉴</button>
+                    <button onclick="setPracticeChapter('11')" data-ch="11" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">11장 숙박·민박</button>
+                    <button onclick="setPracticeChapter('12')" data-ch="12" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">12장 전시판매</button>
+                    <button onclick="setPracticeChapter('13')" data-ch="13" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">13장 음식관광</button>
+                    <button onclick="setPracticeChapter('14')" data-ch="14" class="ch-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">14장 커뮤니티·마케팅</button>
+                </div>
+
+                <!-- 유형 필터 -->
+                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                    <span class="text-xs font-bold text-slate-500">문항 유형:</span>
+                    <button onclick="setPracticeType('all')" data-type="all" class="type-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white">전체 유형</button>
+                    <button onclick="setPracticeType('mcq')" data-type="mcq" class="type-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">객관식 (4지선다)</button>
+                    <button onclick="setPracticeType('subjective')" data-type="subjective" class="type-filter-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">단답·서술형 (모범답안)</button>
+                </div>
+            </div>
+
+            <!-- 문제 리스트 컨테이너 -->
+            <div id="practice-list" class="space-y-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 모드 3: 실전 모의고사 (타이머 60분 + 20문항 + 취약점 분석) -->
+        <!-- ========================================================= -->
+        <section id="view-mock" class="hidden space-y-6">
+            <!-- 모의고사 시작 대기 화면 -->
+            <div id="mock-intro" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-center max-w-2xl mx-auto">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-200">
+                    <i data-lucide="award" class="w-8 h-8"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-navy-900 text-emerald-400 mb-3">실전 감각 극대화</span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900 mb-2">농어촌 MICE 운영기법 실전 모의고사</h2>
+                <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+                    실제 기말고사 시간(11:00~12:00, 60분)과 동일하게 타이머가 작동합니다.<br>
+                    제9장~제14장 전 범위에서 엄선된 <strong>핵심 20문항</strong>이 무작위로 출제됩니다.
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 text-left">
+                    <div>
+                        <div class="text-xs text-slate-500">시험 시간</div>
+                        <div class="text-base font-extrabold text-navy-900">60분 00초</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500">출제 문항</div>
+                        <div class="text-base font-extrabold text-navy-900">20문항 (100점)</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500">출제 범위</div>
+                        <div class="text-base font-extrabold text-emerald-600">9장 ~ 14장</div>
+                    </div>
+                </div>
+
+                <button onclick="startMockExam()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 mx-auto">
+                    <i data-lucide="play" class="w-5 h-5"></i>
+                    <span>모의고사 시험 시작하기</span>
+                </button>
+            </div>
+
+            <!-- 모의고사 진행 화면 -->
+            <div id="mock-active" class="hidden space-y-5">
+                <!-- 상단 타이머 바 -->
+                <div class="bg-navy-900 text-white p-4 rounded-2xl shadow-md flex flex-wrap items-center justify-between gap-3 sticky top-[118px] sm:top-[126px] z-30">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5 bg-rose-500/20 border border-rose-500/40 text-rose-300 px-3 py-1.5 rounded-xl font-mono font-bold text-base">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <span id="mock-timer">60:00</span>
+                        </div>
+                        <span class="text-xs sm:text-sm text-slate-300 font-medium">응답 완료: <strong id="mock-answered-count" class="text-emerald-400">0</strong> / 20</span>
+                    </div>
+                    <button onclick="submitMockExam()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 font-extrabold text-xs sm:text-sm transition shadow">
+                        답안 제출 및 채점하기
+                    </button>
+                </div>
+
+                <!-- 모의고사 문항 리스트 -->
+                <div id="mock-questions-list" class="space-y-4"></div>
+            </div>
+
+            <!-- 모의고사 결과 리포트 화면 -->
+            <div id="mock-result" class="hidden space-y-6"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 모드 4: 나만의 오답 & 취약점 집중 암기장 -->
+        <!-- ========================================================= -->
+        <section id="view-wrong" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-navy-900 flex items-center gap-2">
+                        <i data-lucide="bookmark-check" class="w-5 h-5 text-amber-500"></i>
+                        나만의 오답 & 중요 문제 집중 암기장
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">틀렸거나 별표(북마크)로 저장한 문제만 모아 시험 직전 완벽히 복습하세요.</p>
+                </div>
+                <button onclick="clearWrongNotes()" class="self-start sm:self-auto px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition">
+                    목록 전체 비우기
+                </button>
+            </div>
+
+            <div id="wrong-list" class="space-y-4"></div>
+        </section>
+
+    </main>
+
+    <!-- 커스텀 알림 토스트 (alert 대체) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span id="toast-message">알림 메시지</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. 핵심 암기노트 데이터 (교수님 공지 시험범위 100% 반영)
+        // =========================================================================
+        const studyNotesData = [
+            {
+                id: 'ch9',
+                chapter: '제9장',
+                title: '농어촌 MICE 운영기법 (p.51~55)',
+                badge: '출제비중 최상',
+                items: [
+                    {
+                        page: 'p.51',
+                        subtitle: '1) MICE산업의 범위 표',
+                        type: 'table',
+                        headers: ['구분', '핵심 내용'],
+                        rows: [
+                            ['Meetings (기업회의)', '아이디어·정보 교환, 토론, 네트워크 형성 등을 목적으로 <span class="kw">유료시설</span>에서 개최되는 회의'],
+                            ['Incentives (포상관광)', '조직원의 <span class="kw">성과 보상 및 동기부여</span>를 목적으로 기업이 <span class="kw">비용의 전부 또는 일부</span>를 부담하는 포상여행 (상업용 숙박시설에서 <span class="kw">1박 이상</span> 체류)'],
+                            ['Conventions (국제회의)', '정보교환·토론·네트워크 등을 목적으로 하는 <span class="kw">국제적 성격</span>의 대규모 회의 (Meetings보다 규모가 크며, <span class="kw">UIA 기준</span>에 부합하는 국제회의 포함)']
+                        ]
+                    },
+                    {
+                        page: 'p.52',
+                        subtitle: '2) 농어촌형 MICE산업이란',
+                        type: 'list',
+                        points: [
+                            '<strong>정의:</strong> 농어촌마을의 자원을 활용하여 <span class="kw">학술대회, 이벤트, 농어촌관광, 전시회</span> 등을 유치하는 산업활동',
+                            '<strong>제공 가치:</strong> 지역 농산물을 활용한 <span class="kw">음식서비스</span>와 <span class="kw">지역문화</span>를 접목한 회의·전시공간 제공',
+                            '<strong>상생 효과:</strong> 방문객에게는 농어촌 휴식·체험 제공, 농업인은 농·특산물 전시·홍보 및 <span class="kw">직거래</span>를 통해 소득 창출',
+                            '<strong>정책 방향:</strong> 농어촌과 인근 도시 자원을 함께 활용하는 <span class="kw">지역 공간공유형 MICE·관광정책</span> 필요'
+                        ]
+                    },
+                    {
+                        page: 'p.53',
+                        subtitle: '3) 농어촌 MICE교육의 목적 (4가지) & 경제적 효과 (3가지)',
+                        type: 'split',
+                        leftTitle: '농어촌 MICE교육의 목적 (4가지)',
+                        leftPoints: [
+                            '① 농어촌 MICE마을의 실천적 활동을 담당할 <span class="kw">전문인력 양성</span>',
+                            '② <span class="kw">MICE마을지도사</span>로서 역할수행이 가능한 활동가 양성',
+                            '③ 도시민의 요구에 대응할 수 있는 <span class="kw">농어촌마을 리더 양성</span>',
+                            '④ 생산에서 판매까지 <span class="kw">사업다각화</span> 과정을 습득하여 지역경제 활성화에 기여'
+                        ],
+                        rightTitle: '농어촌 MICE의 경제적 효과 (3가지)',
+                        rightPoints: [
+                            '① <span class="kw">고용</span>을 창출한다.',
+                            '② <span class="kw">수익</span>을 올려 농어촌경제에 활기를 준다.',
+                            '③ <span class="kw">세수</span>를 증대한다.'
+                        ]
+                    },
+                    {
+                        page: 'p.54~55',
+                        subtitle: '4) 농어촌 인센티브 & 농어촌 전시회 개념 및 주요 포인트',
+                        type: 'split',
+                        leftTitle: '농어촌 인센티브 (Incentive)',
+                        leftPoints: [
+                            '<strong>정의:</strong> 기업이 판매증진과 경영목표 달성을 위해 <span class="kw">임직원, 고객, 판매원</span> 등을 대상으로 농어촌에서 실시하는 인센티브관광 (최근 <span class="kw">개인·일반고객</span>까지 확대)',
+                            '<strong>포인트 ①:</strong> <span class="kw">단체 참가자</span>가 많아 규모가 크고 <span class="kw">수익성</span>이 높은 분야',
+                            '<strong>포인트 ②:</strong> 다양한 <span class="kw">패키지프로그램</span>을 활용하여 높은 부가가치 창출 가능',
+                            '<strong>포인트 ③:</strong> 마케팅을 통해 새로운 수요와 시장 확대 가능',
+                            '<strong>포인트 ④:</strong> 기존 농어촌자원을 활용하면서 일반관광보다 높은 수익 기대'
+                        ],
+                        rightTitle: '농어촌 전시회 (Exhibition)',
+                        rightPoints: [
+                            '<strong>정의:</strong> 주로 <span class="kw">농어산물의 전시·판매</span>를 통한 경제적 효과를 목적으로 하는 산업전시회',
+                            '<strong>주요 포인트:</strong> 일반 전시회가 상품·기술·서비스·정보 등을 전시하는 것과 달리, 농어촌 전시회는 <span class="kw">농어산물 전시를 통한 판매활동</span>이 핵심이다. 각 농가는 지역·상품전시회에 자사 상품을 출품하여 홍보·판매 가능'
+                        ]
+                    },
+                    {
+                        page: 'p.55',
+                        subtitle: '5) 농어촌 MICE산업의 외부적 문제요인 (4가지) vs 내부적 문제요인 (3가지)',
+                        type: 'split',
+                        leftTitle: '외부적 문제요인 (4가지)',
+                        leftPoints: [
+                            '① <span class="kw">행정의 다원화</span> (여러 법률·관계부처 분산 → 연계·조정 필요)',
+                            '② <span class="kw">컨벤션시설의 지역적 편중</span> (일부 지역 편중 및 대도시와의 시설규모 격차)',
+                            '③ <span class="kw">전문인력의 부족</span> (전문교육·자격 인력 부족, 행사운영 조직 체계성 미흡)',
+                            '④ <span class="kw">컨벤션 유치를 위한 홍보활동 미약</span> (유치 인센티브 미흡, 주민 중심 행사 한계)'
+                        ],
+                        rightTitle: '내부적 문제요인 (3가지)',
+                        rightPoints: [
+                            '① <span class="kw">컨벤션 전문시설 및 중저가 숙박시설의 부족</span> (민박·펜션 등 확충 검토 필요)',
+                            '② <span class="kw">지방자치단체의 도시 내 중복적 컨벤션산업 육성</span> (농어촌 기반여건 조성 필요)',
+                            '③ <span class="kw">관광지 호텔의 컨벤션시설 활용 문제</span> (도시 컨벤션 종료 후 농어촌 연계 프로그램 필요)'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ch10',
+                chapter: '제10장',
+                title: '농어촌 문화산업 · 마을축제 · 유니크베뉴 (p.57~61)',
+                badge: '표/그림 집중',
+                items: [
+                    {
+                        page: 'p.57',
+                        subtitle: '1) 농어촌 문화산업 발전과 육성방안 (5가지)',
+                        type: 'list',
+                        points: [
+                            '① <span class="kw">법제도 정비</span>: 체계적 육성을 위한 관련 법·제도 정비 및 통합적 육성정책 추진',
+                            '② <span class="kw">협력체계 구성</span>: 행정기관·전문기관·교육기관·연구기관·기업 간 협력네트워크 구축 및 외부 확대',
+                            '③ <span class="kw">산업의 현대화 및 전문인력 양성</span>: 기획역량 강화 및 중앙·지자체 지원을 통한 현대화·전문화',
+                            '④ <span class="kw">문화상품 소비의 저변 확대</span>: 방문객이 문화상품을 쉽게 접하는 소비환경 조성 및 참여 확대',
+                            '⑤ <span class="kw">문화자원의 발굴과 상업화</span>: 고유 전통문화자원 발굴 및 타 지역과 차별화되는 경쟁력 있는 자원 상업화'
+                        ]
+                    },
+                    {
+                        page: 'p.58~59',
+                        subtitle: '2) 마을축제의 특징 (5가지) & 농어가 고부가가치 6차 산업화',
+                        type: 'split',
+                        leftTitle: '마을축제의 특징 5가지 (p.58)',
+                        leftPoints: [
+                            '① <strong>공간:</strong> <span class="kw">복수의 마을</span>로 구성된 <span class="kw">공동생활권</span>',
+                            '② <strong>주체:</strong> 현재 농어촌지역에 거주하는 <span class="kw">마을주민</span>',
+                            '③ <strong>목적:</strong> 지역주민 화합, 지역홍보 및 <span class="kw">농특산물 판매확대</span>를 통한 소득창출',
+                            '④ <strong>활용자원:</strong> <span class="kw">농업자원, 자연자원, 전통문화자원</span> 등 활용',
+                            '⑤ <strong>개최시기:</strong> 특정 시기마다 <span class="kw">매년 지속적으로</span> 개최 (기간은 주민역량 맞춘 1~3일 권장)'
+                        ],
+                        rightTitle: '6차 산업화 복합 구조 (p.59)',
+                        rightPoints: [
+                            '<strong>6차 산업 공식:</strong> <span class="kw">1차 산업(농림수산업)</span> × <span class="kw">2차 산업(제조 및 가공업)</span> × <span class="kw">3차 산업(서비스업)</span> 복합 산업',
+                            '<strong>핵심 원리:</strong> 농산물을 생산만 하던 농가가 고부가가치 상품을 가공하고(2차), 향토자원을 이용해 체험프로그램 등 서비스업을 확대(3차)하여 높은 부가가치를 발생시킴'
+                        ]
+                    },
+                    {
+                        page: 'p.60~61',
+                        subtitle: '3) 유니크베뉴(Unique Venue) 의미 · 주요 포인트 · 농어촌형 효과',
+                        type: 'list',
+                        points: [
+                            '<strong>의미 (p.60):</strong> 단순한 회의시설이 아니라 회의·연회 등을 개최하면서 지역의 <span class="kw">문화적 독특성과 장소성</span>을 경험할 수 있는 특색 있는 공간 (예: <span class="kw">고택, 박물관, 연수관</span> 등)',
+                            '<strong>주요 포인트 4가지 (p.60):</strong> ① 시설 자체보다 장소가 가진 <span class="kw">독특한 매력성</span> 중요 ② 장소의 특성과 <span class="kw">이용목적</span> 강조 ③ 회의·이벤트 등 <span class="kw">소규모 MICE 활동</span> 활용 ④ 지역의 역사·문화적 특성을 통해 <span class="kw">지역이미지</span> 전달',
+                            '<strong>농어촌형 유니크베뉴의 효과 (p.61):</strong> 농업과 회의·행사산업을 연계하여 <span class="kw">지역경제 활성화와 주민소득 증대</span>에 기여 / 지역 <span class="kw">농·축산물 소비</span>와 관광농업 활성화 / <span class="kw">청년창업과 일자리 창출</span>을 통해 지역 정착에 도움'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ch11',
+                chapter: '제11장',
+                title: '농어촌 MICE 숙박시설과 농어가 민박 (p.62~66)',
+                badge: '3S·기본태도 표',
+                items: [
+                    {
+                        page: 'p.62',
+                        subtitle: '1) 농어가 민박의 개념 및 특성',
+                        type: 'list',
+                        points: [
+                            '<strong>농어가 민박의 개념:</strong> 농어촌지역 주민이 <span class="kw">실제 거주하는 농어가주택의 일부</span>를 관광객에게 숙박공간으로 제공하는 농어촌민박사업의 한 형태',
+                            '<strong>농어가 민박의 특성:</strong> 관광객에게는 <span class="kw">농업과 농어촌경관을 체험</span>할 기회를 제공하고, 지역주민에게는 새로운 소득원을 창출함'
+                        ]
+                    },
+                    {
+                        page: 'p.66',
+                        subtitle: '2) 서비스의 기본 3S 표 (p.66)',
+                        type: 'table',
+                        headers: ['3S 요소', '의미 및 행동 기준'],
+                        rows: [
+                            ['<span class="kw">Sincerity</span> (성심성의)', '성심성의껏 손님을 응대한다.'],
+                            ['<span class="kw">Speed</span> (신속성)', '손님의 요구에 신속하게 대응한다.'],
+                            ['<span class="kw">Smile</span> (미소)', '항상 밝은 미소로 응대한다.']
+                        ]
+                    },
+                    {
+                        page: 'p.66',
+                        subtitle: '3) 민박운영자의 기본태도 표 (7가지 항목)',
+                        type: 'table',
+                        headers: ['구분', '민박운영자의 기본태도 내용'],
+                        rows: [
+                            ['용모', '청결하고 단정한 용모를 유지하며 <span class="kw">과도한 화장·향수</span>는 피한다.'],
+                            ['복장', '<span class="kw">농어촌의 정서</span>를 살리면서 청결한 복장을 유지한다.'],
+                            ['인사', '바른 자세로 지역의 정감이 느껴지도록 인사한다.'],
+                            ['자세', '불필요한 <span class="kw">동작·소리</span>를 자제하고 예의 있는 행동을 유지한다.'],
+                            ['화법', '<span class="kw">개인적인 잡담·전화</span>는 피하고 고객에게 친절하게 응대한다.'],
+                            ['사생활 보호', '고객의 <span class="kw">이름이나 개인적인 이야기</span>를 외부에 공개하지 않는다.'],
+                            ['불평접수', '고객의 불편·불만에 <span class="kw">반감을 보이기보다 경청하고 공감</span>한다.']
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ch12',
+                chapter: '제12장',
+                title: '농특산물 전시판매 디자인기법 (p.67~70)',
+                badge: '고려사항·구분표',
+                items: [
+                    {
+                        page: 'p.67~68',
+                        subtitle: '1) 농특산물 전시판매의 정의 및 주요 특징 (5가지)',
+                        type: 'list',
+                        points: [
+                            '<strong>정의 (p.67):</strong> 전시회, 박람회 또는 매장과 같은 특정 공간에서 상품이나 서비스를 <span class="kw">진열하고 홍보하며 현장에서 직접 판매</span>하는 마케팅 활동',
+                            '<strong>특징 ① 시연 및 체험:</strong> 눈으로 보는 데 그치지 않고 직접 만져보거나 사용해 보게 함',
+                            '<strong>특징 ② 직접적인 소통:</strong> 방문객과 <span class="kw">일대일 소통</span>하며 생산과정·특징·사용법 설명 및 즉각 대응으로 신뢰 형성',
+                            '<strong>특징 ③ 현장판매:</strong> 단순 홍보에 그치지 않고 관심을 실제 구매로 연결해 즉각 판매',
+                            '<strong>특징 ④ 브랜드 홍보:</strong> 공간 디자인과 설명을 통해 지역·기업의 브랜드 이미지와 정체성 전달',
+                            '<strong>특징 ⑤ 고객 피드백:</strong> 방문객 반응·의견을 실시간 확인하여 상품 개선 및 마케팅 자료로 활용'
+                        ]
+                    },
+                    {
+                        page: 'p.68',
+                        subtitle: '2) 전시판매장 결정 시 고려사항 (7가지) vs 관리요소 (5가지)',
+                        type: 'split',
+                        leftTitle: '결정 시 고려사항 (7가지) ★시험범위',
+                        leftPoints: [
+                            '① <span class="kw">입지</span>',
+                            '② <span class="kw">디자인 콘셉트</span>',
+                            '③ <span class="kw">마을자원의 활용</span>',
+                            '④ <span class="kw">공간구성의 특성</span>',
+                            '⑤ <span class="kw">분위기 연출</span>',
+                            '⑥ <span class="kw">상품 진열</span>',
+                            '⑦ <span class="kw">홍보</span>'
+                        ],
+                        rightTitle: '조성 후 관리요소 (5가지 참고)',
+                        rightPoints: [
+                            '① 정리정돈',
+                            '② 분위기 연출',
+                            '③ 상품 진열',
+                            '④ 홍보',
+                            '⑤ 안전'
+                        ]
+                    },
+                    {
+                        page: 'p.70',
+                        subtitle: '3) 기본적인 공간특성 표 (3가지)',
+                        type: 'table',
+                        headers: ['공간특성', '핵심 내용'],
+                        rows: [
+                            ['<span class="kw">복합성</span>', '여러 공간기능을 함께 수용하여 시너지효과 창출 / 관리자의 판매·안내·체험 등 다양한 역할 수행 공간 구성'],
+                            ['<span class="kw">진정성</span>', '마을과 농산물에 대한 충분한 이해 바탕으로 방문객 신뢰 확보 / <span class="kw">생산자가 직접 상품을 판매</span>하는 전문성·현장성 강조'],
+                            ['<span class="kw">차별성</span>', '마을 보유 자원을 활용하여 고유한 이미지 연출 / 마을 특성과 상품 의미를 설명할 수 있는 <span class="kw">이야기(스토리)</span> 제공']
+                        ]
+                    },
+                    {
+                        page: 'p.70',
+                        subtitle: '4) 건축·설비적 측면에 따른 구분 표 (vs 운영형태 구분 주의!)',
+                        type: 'table',
+                        headers: ['구분 기준', '유형', '설명'],
+                        rows: [
+                            ['<span class="kw">건축·설비적 측면</span> (★출제)', '<strong>점포형</strong>', '상시 운영을 전제로 <span class="kw">기존 마을시설을 활용</span>하거나 별도의 <span class="kw">독립건축물</span>을 조성하는 형태'],
+                            ['<span class="kw">건축·설비적 측면</span> (★출제)', '<strong>가판대형</strong>', '특정 기간에 한시적으로 운영하기 위해 <span class="kw">이동성이 있는 시설</span>을 활용하여 임시로 설치하는 형태'],
+                            ['운영형태에 따른 구분 (비교)', '<strong>반짝 장터 / 상설 판매장</strong>', '반짝 장터(특정 기간·시간 한시적 개장) / 상설 판매장(상시 운영 일반 직매장 유사 형태)']
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ch13',
+                chapter: '제13장',
+                title: '농어촌 MICE 음식관광 (p.75~80)',
+                badge: '장점·개선·성공요인',
+                items: [
+                    {
+                        page: 'p.75',
+                        subtitle: '1) 농어촌 MICE 음식점의 장점 (4가지) & 개선사항 (2가지)',
+                        type: 'split',
+                        leftTitle: '농어촌 MICE 음식점의 장점 (4가지)',
+                        leftPoints: [
+                            '① <span class="kw">정감 있는 서비스</span>: 지역주민과의 관계에서 느끼는 정감 있는 서비스 (문화적 차이 이해 및 배려)',
+                            '② <span class="kw">양질의 식재료</span>: 지역·인근에서 생산한 신선하고 품질 좋은 식재료 활용',
+                            '③ <span class="kw">지역의 음식과 상품화</span>: 고유 음식문화 바탕 신메뉴·포장상품 개발 및 지역 대표 브랜드 육성',
+                            '④ <span class="kw">위생</span>: 식기·테이블뿐 아니라 식당 주변, 화장실, 세면대 등 철저한 위생·청결 관리'
+                        ],
+                        rightTitle: '농어촌 MICE 음식점의 개선사항',
+                        rightPoints: [
+                            '<strong>① 메뉴판 정비 (4요소):</strong><br>• <span class="kw">식재료 관련 정보</span> 제공<br>• <span class="kw">음식사진 또는 음식모형</span> 활용<br>• <span class="kw">외국어 병기</span><br>• <span class="kw">음식의 매운 정도</span> 표시',
+                            '<strong>② 서비스 개선:</strong><br>• 전문적인 서비스교육 및 모니터링을 통한 문제점 파악, 필요 시 <span class="kw">전문가 컨설팅</span> 활용'
+                        ]
+                    },
+                    {
+                        page: 'p.79~80',
+                        subtitle: '2) 농어촌 MICE 음식관광의 성공요인 (사업단계별 6단계 & 핵심요인)',
+                        type: 'table',
+                        headers: ['단계 / 영역', '핵심 성공요인 내용'],
+                        rows: [
+                            ['① 사업 시작 전', '음식·경영·관광·서비스에 대한 지속적 학습과 연구 / 사업운영에 필요한 <span class="kw">역량 사전 확보</span>'],
+                            ['② 사업 초기', '새로운 사업에 대한 <span class="kw">지역주민의 부정적 인식 극복</span>'],
+                            ['③ 사업 안정기', '사업 성장과 관계없이 음식의 <span class="kw">진정성·정직성 유지</span> / 장기적 지속 가능성 및 규모 확대 검토'],
+                            ['④ 운영', '전문적 경영방식·서비스마인드 도입 / <span class="kw">높은 식재료비 부담 완화방안</span> 마련 / 적정 고객수·고용규모 등 수익구조 관리'],
+                            ['⑤ 음식', '<span class="kw">음식의 진정성 확보</span> / 음식에 담긴 의미와 가치를 방문객에게 전달'],
+                            ['⑥ 지역농산물 활용', '단순 사용을 넘어 <span class="kw">지역성과 가치 부여</span> / 생산자와 연계한 <span class="kw">안정적인 수급체계</span> 구축'],
+                            ['성공요인 ① 지역 (p.79)', '음식을 제공하는 기반이자 타 지역과 차별화되는 <span class="kw">정체성의 근원</span> (환경·경관·역사·문화·전통음식 종합 활용)']
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ch14',
+                chapter: '제14장',
+                title: '농어촌 MICE 지역커뮤니티와 마케팅 (p.81~87)',
+                badge: '11특성·SERVICE표',
+                items: [
+                    {
+                        page: 'p.81~82',
+                        subtitle: '1) 지역커뮤니티의 개념 & 농촌지역 커뮤니티의 가능성 (4가지)',
+                        type: 'split',
+                        leftTitle: '지역커뮤니티의 개념 (p.81)',
+                        leftPoints: [
+                            '• 일정한 지역을 기반으로 주민들이 상호작용하고 관계를 형성하는 <span class="kw">지역사회 또는 주민집단</span>',
+                            '• 소비, 생산, 노동, 교육, 의료, 여가, 축제 등 생활 전반과 관련되며 지속적 교류 발생',
+                            '• <strong>핵심 구분:</strong> 농어촌 지역커뮤니티는 <span class="kw">실제 지역사회에 거주하는 주민집단</span>을 중심으로 이해하며, <span class="kw">행정기관이나 특정 목적 조직과는 구분</span>됨'
+                        ],
+                        rightTitle: '농촌지역 커뮤니티의 가능성 그림 (p.82)',
+                        rightPoints: [
+                            '① <span class="kw">지역 커뮤니티 주민상호간의 생활보장</span>',
+                            '② <span class="kw">지역 활성화에 적극 가담</span>',
+                            '③ <span class="kw">지속 가능한 개발의 수단</span>',
+                            '④ <span class="kw">지역 주민주체의 지역활성화</span>'
+                        ]
+                    },
+                    {
+                        page: 'p.83 & p.87',
+                        subtitle: '2) 농어촌 관광마케팅의 본질 (p.83) & 지역자원 홍보내용 (p.87)',
+                        type: 'list',
+                        points: [
+                            '<strong>농어촌 관광마케팅의 본질 (p.83):</strong> 공급자가 판매하고 싶은 상품에서 출발하기보다 <span class="kw">관광객의 관점과 욕구</span>에서 출발해야 함. 단순 판매기술이 아니라 <span class="kw">환경보전과 관광개발의 조화</span>를 이루며 관광객 욕구에 적합한 상품을 개발해 <span class="kw">새로운 수요를 창출</span>하는 것',
+                            '<strong>지역자원의 홍보내용 핵심 (p.87 연계):</strong> 지역의 고유한 <span class="kw">자연경관·생태자원</span>, <span class="kw">전통문화·역사스토리</span>, 계절별 <span class="kw">농특산물 및 향토음식</span>, 주민과 함께하는 <span class="kw">체험프로그램 및 숙박(민박)·교통 정보</span>를 관광객 관점에서 스토리텔링하여 온·오프라인 매체로 홍보'
+                        ]
+                    },
+                    {
+                        page: 'p.84',
+                        subtitle: '3) 농어촌 관광상품의 특성 표 (11가지 전체)',
+                        type: 'table',
+                        headers: ['구성 요소 (11가지)', '핵심 내용'],
+                        rows: [
+                            ['① <span class="kw">유형성과 무형성의 병존</span>', '농산물·시설(유형)과 서비스·경험(무형)이 함께 제공된다.'],
+                            ['② <span class="kw">복합성</span>', '숙박·음식·체험·교통 등 여러 요소가 결합된다.'],
+                            ['③ <span class="kw">생산과 소비의 동시성</span>', '서비스가 제공되는 동시에 관광객이 이를 소비한다.'],
+                            ['④ <span class="kw">비저장성</span>', '판매되지 않은 서비스는 저장하기 어렵다.'],
+                            ['⑤ <span class="kw">유사성과 모방성</span>', '성공한 관광상품은 다른 지역에서 모방되기 쉽다.'],
+                            ['⑥ <span class="kw">인적 서비스의 중요성</span>', '주민·종사자의 서비스가 관광경험에 영향을 준다.'],
+                            ['⑦ <span class="kw">계절성</span>', '기후·자연환경 등에 따라 수요가 계절적으로 변한다.'],
+                            ['⑧ <span class="kw">가격체계의 불안정성</span>', '계절과 수요에 따라 가격이 변동될 가능성이 있다.'],
+                            ['⑨ <span class="kw">상품의 비이동성</span>', '관광자원과 시설을 다른 장소로 이동하기 어렵다.'],
+                            ['⑩ <span class="kw">수요의 탄력성</span>', '가격·경제·사회환경 변화에 수요가 민감하게 반응한다.'],
+                            ['⑪ <span class="kw">공급의 비탄력성</span>', '관광시설의 공급을 단기간에 조정하기 어렵다.']
+                        ]
+                    },
+                    {
+                        page: 'p.84',
+                        subtitle: '4) 농어촌 관광서비스의 구성 표 (SERVICE 7요소)',
+                        type: 'table',
+                        headers: ['이니셜', '구성 요소', '핵심 내용'],
+                        rows: [
+                            ['<strong>S</strong>', '<span class="kw">Sincerity, Speed, Smile</span>', '성의 있고 신속하게 서비스를 제공하며 밝은 미소로 고객을 응대한다.'],
+                            ['<strong>E</strong>', '<span class="kw">Energy</span>', '활기 있는 표정과 행동으로 적극적으로 고객을 응대한다.'],
+                            ['<strong>R</strong>', '<span class="kw">Revolutionary</span>', '획일적인 서비스를 반복하기보다 신선하고 혁신적인 서비스를 개발한다.'],
+                            ['<strong>V</strong>', '<span class="kw">Valuable</span>', '서비스는 고객과 공급자 모두에게 가치와 이익을 제공해야 한다.'],
+                            ['<strong>I</strong>', '<span class="kw">Impressive</span>', '고객에게 기쁨과 감동을 제공하여 기억에 남는 서비스를 만든다.'],
+                            ['<strong>C</strong>', '<span class="kw">Communication</span>', '일방적인 서비스 제공보다 고객과의 상호 커뮤니케이션을 중요하게 생각한다.'],
+                            ['<strong>E</strong>', '<span class="kw">Entertainment</span>', '형식적인 인사에 머무르지 않고 고객을 진심으로 환대하여 즐거운 경험을 제공한다.']
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. 실전 기출·예상문제 데이터베이스 (총 36문항: 객관식 + 단답/서술형)
+        // =========================================================================
+        const questionBank = [
+            // --- 제9장 (7문항) ---
+            {
+                id: 1,
+                chapter: '9',
+                page: 'p.51',
+                type: 'mcq',
+                question: '교재 p.51의 「MICE산업의 범위」 표에 대한 설명으로 옳지 않은 것은?',
+                options: [
+                    'Meetings는 아이디어·정보 교환, 토론, 네트워크 형성 등을 목적으로 유료시설에서 개최되는 회의이다.',
+                    'Incentives는 조직원의 성과 보상 및 동기부여를 목적으로 기업이 비용의 전부 또는 일부를 부담하는 포상여행이다.',
+                    'Incentives는 당일 방문을 원칙으로 하며 상업용 숙박시설 체류를 포함하지 않는다.',
+                    'Conventions는 Meetings보다 규모가 크며, UIA 기준에 부합하는 국제적 성격의 대규모 회의를 포함한다.'
+                ],
+                answer: 2,
+                explanation: '교재 p.51 표에 따르면 Incentives(포상여행)는 상업용 숙박시설에서 "1박 이상 체류"하는 것을 특징으로 합니다.'
+            },
+            {
+                id: 2,
+                chapter: '9',
+                page: 'p.52',
+                type: 'mcq',
+                question: '농어촌형 MICE산업에 대한 설명으로 가장 거리가 먼 것은?',
+                options: [
+                    '농어촌마을의 자원을 활용하여 학술대회, 이벤트, 농어촌관광, 전시회 등을 유치하는 산업활동이다.',
+                    '지역 농산물을 활용한 음식서비스와 지역문화를 접목한 회의·전시공간을 제공한다.',
+                    '농업인은 농·특산물의 전시·홍보 및 직거래를 통해 소득을 창출할 수 있다.',
+                    '대도시의 대형 컨벤션센터만을 단독으로 활용하여 농어촌 지역의 방문을 제한하는 정책을 지향한다.'
+                ],
+                answer: 3,
+                explanation: '교재 p.52에 따르면 농어촌형 MICE는 농어촌과 인근 도시의 자원을 함께 활용하는 "지역 공간공유형 MICE·관광정책"을 통해 도농교류를 활성화합니다.'
+            },
+            {
+                id: 3,
+                chapter: '9',
+                page: 'p.53',
+                type: 'subjective',
+                question: '교재 p.53에 제시된 ① 「농어촌 MICE교육의 목적(4가지)」과 ② 「농어촌 MICE의 경제적 효과(3가지)」를 각각 서술하시오.',
+                modelAnswer: '① 농어촌 MICE교육의 목적 (4가지):\n1. 농어촌 MICE마을의 실천적 활동을 담당할 전문인력 양성\n2. MICE마을지도사로서 역할수행이 가능한 활동가 양성\n3. 도시민의 요구에 대응할 수 있는 농어촌마을 리더 양성\n4. 생산에서 판매까지 사업다각화 과정을 습득하여 지역경제 활성화에 기여\n\n② 농어촌 MICE의 경제적 효과 (3가지):\n1. 고용을 창출한다.\n2. 수익을 올려 농어촌경제에 활기를 준다.\n3. 세수를 증대한다.',
+                explanation: 'p.53 상단(교육 목적 4가지)과 하단(경제적 효과 3가지)은 서술형 단골 출제 포인트입니다.'
+            },
+            {
+                id: 4,
+                chapter: '9',
+                page: 'p.54',
+                type: 'mcq',
+                question: '농어촌 인센티브(Incentive)의 주요 포인트에 해당하지 않는 것은?',
+                options: [
+                    '단체 참가자가 많아 규모가 크고 수익성이 높은 분야이다.',
+                    '다양한 패키지프로그램을 활용하여 높은 부가가치 창출이 가능하다.',
+                    '오직 대기업 임직원만을 대상으로 하며 개인과 일반고객은 활용 대상에서 엄격히 제외된다.',
+                    '기존 농어촌자원을 활용하면서 일반관광보다 높은 수익을 기대할 수 있다.'
+                ],
+                answer: 2,
+                explanation: '교재 p.54에 따르면 농어촌 인센티브는 기업 임직원·고객·판매원을 대상으로 하나, "최근에는 개인과 일반고객까지 활용대상이 확대"되고 있습니다.'
+            },
+            {
+                id: 5,
+                chapter: '9',
+                page: 'p.54~55',
+                type: 'mcq',
+                question: '일반 전시회와 구별되는 「농어촌 전시회(Exhibition)」의 가장 핵심적인 주요 포인트는 무엇인가?',
+                options: [
+                    '첨단 IT 기술 및 무형 정보 교류 중심의 국제 학술 발표',
+                    '농어산물 전시를 통한 현장에서의 판매활동이 핵심이다.',
+                    '해외 바이어만을 대상으로 한 비공개 수출 상담회 운영',
+                    '지역 주민의 무상 문화공연 관람을 위한 비영리 축제 운영'
+                ],
+                answer: 1,
+                explanation: '교재 p.54~55에 따르면 일반 전시회가 상품·기술·서비스·정보 등을 전시하는 것과 달리, 농어촌 전시회는 "농어산물 전시를 통한 판매활동이 핵심"입니다.'
+            },
+            {
+                id: 6,
+                chapter: '9',
+                page: 'p.55',
+                type: 'mcq',
+                question: '다음 중 농어촌 MICE산업의 「외부적 문제요인」 4가지에 해당하지 않는 것은?',
+                options: [
+                    '행정의 다원화',
+                    '컨벤션시설의 지역적 편중',
+                    '전문인력의 부족',
+                    '관광지 호텔의 컨벤션시설 활용 문제'
+                ],
+                answer: 3,
+                explanation: '교재 p.55에서 "관광지 호텔의 컨벤션시설 활용 문제"는 「내부적 문제요인(3가지)」에 속합니다. 외부적 문제요인은 ①행정의 다원화 ②컨벤션시설의 지역적 편중 ③전문인력의 부족 ④컨벤션 유치를 위한 홍보활동 미약입니다.'
+            },
+            {
+                id: 7,
+                chapter: '9',
+                page: 'p.55',
+                type: 'subjective',
+                question: '농어촌 MICE산업의 「외부적 문제요인(4가지)」과 「내부적 문제요인(3가지)」을 구분하여 쓰시오.',
+                modelAnswer: '• 외부적 문제요인 (4가지):\n1) 행정의 다원화\n2) 컨벤션시설의 지역적 편중\n3) 전문인력의 부족\n4) 컨벤션 유치를 위한 홍보활동 미약\n\n• 내부적 문제요인 (3가지):\n1) 컨벤션 전문시설 및 중저가 숙박시설의 부족\n2) 지방자치단체의 도시 내 중복적 컨벤션산업 육성\n3) 관광지 호텔의 컨벤션시설 활용 문제',
+                explanation: 'p.55에 명시된 외부적 요인(4개)과 내부적 요인(3개)을 정확히 구분하여 암기해야 합니다.'
+            },
+
+            // --- 제10장 (6문항) ---
+            {
+                id: 8,
+                chapter: '10',
+                page: 'p.57',
+                type: 'mcq',
+                question: '교재 p.57의 「농어촌 문화산업 발전과 육성방안」 5가지에 포함되지 않는 것은?',
+                options: [
+                    '법제도 정비',
+                    '협력체계 구성',
+                    '산업의 현대화 및 전문인력 양성',
+                    '대도시 중심의 대규모 문화시설 일원화'
+                ],
+                answer: 3,
+                explanation: '교재 p.57의 농어촌 문화산업 발전·육성방안 5가지는 ①법제도 정비 ②협력체계 구성 ③산업의 현대화 및 전문인력 양성 ④문화상품 소비의 저변 확대 ⑤문화자원의 발굴과 상업화입니다.'
+            },
+            {
+                id: 9,
+                chapter: '10',
+                page: 'p.58',
+                type: 'mcq',
+                question: '교재 p.58에 제시된 「농어촌 마을축제의 특징」 5가지에 대한 설명으로 틀린 것은?',
+                options: [
+                    '공간: 단일 가구가 아닌 복수의 마을로 구성된 공동생활권이다.',
+                    '주체: 외부 전문 이벤트 대행사가 모든 권한과 주체를 독점한다.',
+                    '목적: 지역주민의 화합, 지역홍보 및 농특산물 판매확대를 통한 소득창출이다.',
+                    '개최시기: 특정 시기마다 매년 지속적으로 개최한다.'
+                ],
+                answer: 1,
+                explanation: '교재 p.58에 따르면 마을축제의 주체는 "현재 농어촌지역에 거주하는 마을주민"입니다.'
+            },
+            {
+                id: 10,
+                chapter: '10',
+                page: 'p.59',
+                type: 'mcq',
+                question: '교재 p.59 「농어가 고부가가치 형성과 6차 산업화」에서 6차 산업을 구성하는 3가지 산업의 결합으로 옳은 것은?',
+                options: [
+                    '1차 산업(농림수산업) × 2차 산업(제조 및 가공업) × 3차 산업(서비스업)',
+                    '1차 산업(제조업) × 2차 산업(유통업) × 3차 산업(정보통신업)',
+                    '1차 산업(농림수산업) × 2차 산업(건설업) × 3차 산업(금융업)',
+                    '1차 산업(광업) × 2차 산업(가공업) × 3차 산업(해운업)'
+                ],
+                answer: 0,
+                explanation: '6차 산업은 1차 산업(농림수산업) × 2차 산업(제조 및 가공업) × 3차 산업(서비스업)을 복합한 산업입니다(p.59).'
+            },
+            {
+                id: 11,
+                chapter: '10',
+                page: 'p.60',
+                type: 'mcq',
+                question: 'MICE산업에서 「유니크베뉴(Unique Venue)」의 의미와 주요 포인트에 대한 설명으로 옳지 않은 것은?',
+                options: [
+                    '단순한 회의시설이 아니라 지역의 문화적 독특성과 장소성을 경험하는 특색 있는 공간(고택, 박물관, 연수관 등)이다.',
+                    '장소가 가진 독특한 매력성보다 최첨단 대형 컨벤션 설비 규모 자체가 가장 중요하다.',
+                    '장소의 특성과 이용목적이 강조되며, 회의·이벤트 등 소규모 MICE 활동에 활용할 수 있다.',
+                    '지역의 역사·문화적 특성을 통해 지역이미지를 전달할 수 있다.'
+                ],
+                answer: 1,
+                explanation: '교재 p.60 주요 포인트 ①번에 "시설 자체보다 장소가 가진 독특한 매력성이 중요하다"고 명시되어 있습니다.'
+            },
+            {
+                id: 12,
+                chapter: '10',
+                page: 'p.61',
+                type: 'subjective',
+                question: '① 「유니크베뉴(Unique Venue)의 주요 포인트 4가지(p.60)」와 ② 「농어촌형 유니크베뉴의 효과(p.61)」를 서술하시오.',
+                modelAnswer: '① 유니크베뉴의 주요 포인트 (4가지):\n1. 시설 자체보다 장소가 가진 독특한 매력성이 중요하다.\n2. 장소의 특성과 이용목적이 강조된다.\n3. 회의·이벤트 등 소규모 MICE 활동에 활용할 수 있다.\n4. 지역의 역사·문화적 특성을 통해 지역이미지를 전달할 수 있다.\n\n② 농어촌형 유니크베뉴의 효과:\n농업과 회의·행사산업을 연계하여 지역경제 활성화와 주민소득 증대에 기여하며, 지역 농·축산물 소비와 관광농업을 활성화하고, 청년창업과 일자리 창출을 통해 지역 정착에 도움을 준다.',
+                explanation: 'p.60의 주요 포인트 4가지와 p.61의 농어촌형 유니크베뉴 효과는 핵심 출제 문항입니다.'
+            },
+            {
+                id: 13,
+                chapter: '10',
+                page: 'p.58~59',
+                type: 'subjective',
+                question: '교재 p.58의 「마을축제의 특징 5가지(공간, 주체, 목적, 활용자원, 개최시기)」를 각각 설명하시오.',
+                modelAnswer: '① 공간: 복수의 마을로 구성된 공동생활권이다.\n② 주체: 현재 농어촌지역에 거주하는 마을주민이다.\n③ 목적: 지역주민의 화합, 지역홍보 및 농특산물 판매확대를 통한 소득창출이다.\n④ 활용자원: 농업자원, 자연자원, 전통문화자원 등을 활용한다.\n⑤ 개최시기: 특정 시기마다 매년 지속적으로 개최한다.',
+                explanation: 'p.58에 제시된 마을축제의 5가지 특징(공간·주체·목적·활용자원·개최시기)을 정확히 기술해야 합니다.'
+            },
+
+            // --- 제11장 (5문항) ---
+            {
+                id: 14,
+                chapter: '11',
+                page: 'p.62',
+                type: 'mcq',
+                question: '교재 p.62 「농어가 민박의 개념과 특성」에 대한 설명으로 가장 적절한 것은?',
+                options: [
+                    '외부 법인이 농어촌에 대규모 리조트를 신축하여 전문 호텔리어가 운영하는 숙박 형태이다.',
+                    '농어촌지역 주민이 실제 거주하는 농어가주택의 일부를 관광객에게 숙박공간으로 제공하는 형태이다.',
+                    '관광객에게 숙박만 제공할 뿐 농업이나 농어촌경관 체험 기회는 배제한다.',
+                    '농어촌민박사업과 무관한 도시형 게스트하우스 체인 사업을 의미한다.'
+                ],
+                answer: 1,
+                explanation: '교재 p.62에 따르면 농어가 민박은 농어촌지역 주민이 "실제 거주하는 농어가주택의 일부"를 관광객에게 숙박공간으로 제공하는 형태이며, 농업·경관 체험 기회와 주민 새 소득원을 제공합니다.'
+            },
+            {
+                id: 15,
+                chapter: '11',
+                page: 'p.66',
+                type: 'mcq',
+                question: '교재 p.66의 「농어가 민박 접객서비스의 기본 3S」에 해당하지 않는 것은?',
+                options: [
+                    'Sincerity (성심성의)',
+                    'Speed (신속성)',
+                    'Smile (미소)',
+                    'Safety (안전성)'
+                ],
+                answer: 3,
+                explanation: '교재 p.66 표에 제시된 서비스의 기본 3S는 ① Sincerity(성심성의껏 응대) ② Speed(요구에 신속 대응) ③ Smile(항상 밝은 미소로 응대)입니다.'
+            },
+            {
+                id: 16,
+                chapter: '11',
+                page: 'p.66',
+                type: 'mcq',
+                question: '교재 p.66 「민박운영자의 기본태도」 표의 내용과 일치하지 않는 것은?',
+                options: [
+                    '용모: 청결하고 단정한 용모를 유지하며 과도한 화장·향수는 피한다.',
+                    '복장: 농어촌의 정서를 살리면서 청결한 복장을 유지한다.',
+                    '사생활 보호: 마을 홍보를 위해 고객의 이름이나 개인적인 이야기를 외부에 적극 공개한다.',
+                    '불평접수: 고객의 불편·불만에 반감을 보이기보다 경청하고 공감한다.'
+                ],
+                answer: 2,
+                explanation: '사생활 보호 항목에서는 "고객의 이름이나 개인적인 이야기를 외부에 공개하지 않는다"고 명시되어 있습니다(p.66).'
+            },
+            {
+                id: 17,
+                chapter: '11',
+                page: 'p.66',
+                type: 'subjective',
+                question: '교재 p.66에 제시된 ① 「서비스의 기본 3S」와 ② 「민박운영자의 기본태도 7가지 항목」을 모두 쓰시오.',
+                modelAnswer: '① 서비스의 기본 3S:\n- Sincerity: 성심성의껏 손님을 응대한다.\n- Speed: 손님의 요구에 신속하게 대응한다.\n- Smile: 항상 밝은 미소로 응대한다.\n\n② 민박운영자의 기본태도 (7가지):\n1. 용모 (단정·청결, 과도한 화장·향수 지양)\n2. 복장 (농어촌 정서 반영 + 청결 유지)\n3. 인사 (바른 자세, 지역의 정감 표현)\n4. 자세 (불필요한 동작·소리 자제, 예의)\n5. 화법 (개인적 잡담·전화 지양, 친절 응대)\n6. 사생활 보호 (고객 이름·개인 이야기 외부 공개 금지)\n7. 불평접수 (반감 대신 경청과 공감)',
+                explanation: 'p.66의 두 표(서비스 기본 3S 표, 민박운영자 기본태도 표)는 시험범위 필수 암기 항목입니다.'
+            },
+            {
+                id: 18,
+                chapter: '11',
+                page: 'p.66',
+                type: 'mcq',
+                question: '민박운영자의 기본태도 중 「불필요한 동작·소리를 자제하고 예의 있는 행동을 유지한다」에 해당하는 항목은?',
+                options: [
+                    '자세',
+                    '화법',
+                    '인사',
+                    '용모'
+                ],
+                answer: 0,
+                explanation: '교재 p.66 표에서 "불필요한 동작·소리를 자제하고 예의 있는 행동을 유지한다"는 「자세」에 해당합니다. (화법은 개인적인 잡담·전화 피하기)'
+            },
+
+            // --- 제12장 (6문항) ---
+            {
+                id: 19,
+                chapter: '12',
+                page: 'p.67~68',
+                type: 'mcq',
+                question: '교재 p.67~68 「농특산물 전시판매사업의 주요 특징」 5가지에 해당하지 않는 것은?',
+                options: [
+                    '시연 및 체험',
+                    '직접적인 소통',
+                    '현장판매',
+                    '온라인 비대면 위탁판매 전용화'
+                ],
+                answer: 3,
+                explanation: '농특산물 전시판매사업의 주요 특징 5가지는 ①시연 및 체험 ②직접적인 소통 ③현장판매 ④브랜드 홍보 ⑤고객 피드백입니다(p.67~68).'
+            },
+            {
+                id: 20,
+                chapter: '12',
+                page: 'p.68',
+                type: 'mcq',
+                question: '교재 p.68 「전시판매장 결정 시 고려사항」 7가지에 포함되지 않는 것은?',
+                options: [
+                    '입지 및 디자인 콘셉트',
+                    '마을자원의 활용 및 공간구성의 특성',
+                    '분위기 연출, 상품 진열, 홍보',
+                    '해외 면세점 입점 수수료율'
+                ],
+                answer: 3,
+                explanation: '전시판매장 결정 시 고려사항 7가지는 ①입지 ②디자인 콘셉트 ③마을자원의 활용 ④공간구성의 특성 ⑤분위기 연출 ⑥상품 진열 ⑦홍보입니다(p.68).'
+            },
+            {
+                id: 21,
+                chapter: '12',
+                page: 'p.70',
+                type: 'mcq',
+                question: '교재 p.70 「기본적인 공간특성」 표에서 "마을과 농산물에 대한 충분한 이해를 바탕으로 방문객의 신뢰를 확보하고, 생산자가 직접 상품을 판매하는 전문성과 현장성을 강조"하는 특성은?',
+                options: [
+                    '복합성',
+                    '진정성',
+                    '차별성',
+                    '가변성'
+                ],
+                answer: 1,
+                explanation: '교재 p.70 표에 따르면 복합성(여러 공간기능 수용·시너지), 진정성(신뢰 확보·생산자 직접 판매 현장성), 차별성(고유 이미지 연출·이야기 제공)으로 구분됩니다.'
+            },
+            {
+                id: 22,
+                chapter: '12',
+                page: 'p.70',
+                type: 'mcq',
+                question: '교재 p.70의 「건축·설비적 측면에 따른 구분」 표에 해당하는 유형으로 옳게 짝지어진 것은?',
+                options: [
+                    '점포형 — 가판대형',
+                    '반짝 장터 — 상설 판매장',
+                    '직영 매장 — 위탁 매장',
+                    '실내형 — 노천형'
+                ],
+                answer: 0,
+                explanation: '주의! p.70에서 「운영형태에 따른 구분」은 반짝 장터 vs 상설 판매장이고, 「건축·설비적 측면에 따른 구분」은 점포형 vs 가판대형입니다.'
+            },
+            {
+                id: 23,
+                chapter: '12',
+                page: 'p.70',
+                type: 'subjective',
+                question: '교재 p.70의 ① 「기본적인 공간특성 표(3가지)」와 ② 「건축·설비적 측면에 따른 구분 표(2가지)」를 각각 서술하시오.',
+                modelAnswer: '① 기본적인 공간특성 (3가지):\n- 복합성: 여러 공간기능을 함께 수용하여 시너지효과를 창출하고, 관리자가 판매·안내·체험 등 다양한 역할을 수행하도록 공간을 구성한다.\n- 진정성: 마을과 농산물에 대한 충분한 이해를 바탕으로 방문객 신뢰를 확보하며, 생산자가 직접 상품을 판매하는 전문성과 현장성을 강조한다.\n- 차별성: 마을이 보유한 자원을 활용하여 고유한 이미지를 연출하고, 마을 특성과 상품 의미를 설명하는 이야기를 제공한다.\n\n② 건축·설비적 측면에 따른 구분 (2가지):\n- 점포형: 상시 운영을 전제로 기존 마을시설을 활용하거나 별도의 독립건축물을 조성하는 형태\n- 가판대형: 특정 기간에 한시적으로 운영하기 위해 이동성이 있는 시설을 활용하여 임시로 설치하는 형태',
+                explanation: 'p.70 두 개의 표는 시험범위에 직접 명시된 핵심 출제 포인트입니다.'
+            },
+            {
+                id: 24,
+                chapter: '12',
+                page: 'p.67~68',
+                type: 'subjective',
+                question: '① 「농특산물 전시판매의 정의(p.67)」와 ② 「전시판매장 결정 시 고려사항 7가지(p.68)」를 쓰시오.',
+                modelAnswer: '① 농특산물 전시판매의 정의:\n전시회, 박람회 또는 매장과 같은 특정 공간에서 상품이나 서비스를 진열하고 홍보하며 현장에서 직접 판매하는 마케팅 활동을 의미한다.\n\n② 전시판매장 결정 시 고려사항 (7가지):\n① 입지, ② 디자인 콘셉트, ③ 마을자원의 활용, ④ 공간구성의 특성, ⑤ 분위기 연출, ⑥ 상품 진열, ⑦ 홍보',
+                explanation: 'p.67 정의와 p.68의 고려사항 7가지를 빠짐없이 숙지하세요.'
+            },
+
+            // --- 제13장 (5문항) ---
+            {
+                id: 25,
+                chapter: '13',
+                page: 'p.75',
+                type: 'mcq',
+                question: '교재 p.75 「농어촌 MICE 음식점의 장점」 4가지에 해당하지 않는 것은?',
+                options: [
+                    '정감 있는 서비스',
+                    '양질의 식재료',
+                    '지역의 음식과 상품화',
+                    '프랜차이즈 규격화된 수입 냉동식자재 사용'
+                ],
+                answer: 3,
+                explanation: '농어촌 MICE 음식점의 장점 4가지는 ①정감 있는 서비스 ②양질의 식재료(지역·인근 신선 식재료) ③지역의 음식과 상품화 ④위생입니다(p.75).'
+            },
+            {
+                id: 26,
+                chapter: '13',
+                page: 'p.75',
+                type: 'mcq',
+                question: '교재 p.75 「농어촌 MICE 음식점의 개선사항」 중 「메뉴판 정비」에 포함되는 4가지 항목으로 옳지 않은 것은?',
+                options: [
+                    '식재료 관련 정보 제공',
+                    '음식사진 또는 음식모형 활용',
+                    '외국어 병기 및 음식의 매운 정도 표시',
+                    '조리사의 개인 학력 및 수상 경력 기재'
+                ],
+                answer: 3,
+                explanation: '메뉴판 정비 4가지 요소는 ①식재료 관련 정보 제공 ②음식사진 또는 음식모형 활용 ③외국어 병기 ④음식의 매운 정도 표시입니다(p.75).'
+            },
+            {
+                id: 27,
+                chapter: '13',
+                page: 'p.79',
+                type: 'mcq',
+                question: '교재 p.79 「농어가 MICE 음식관광의 사업단계별 성공요인」 중 연결이 옳지 않은 것은?',
+                options: [
+                    '사업 시작 전: 음식·경영·관광·서비스에 대한 지속적인 학습과 연구 및 역량 사전 확보',
+                    '사업 초기: 새로운 사업에 대한 지역주민의 부정적 인식 극복',
+                    '사업 안정기: 사업 성장을 위해 음식의 진정성보다 원가 절감형 저가 식재료로 전면 교체',
+                    '지역농산물 활용: 단순한 지역농산물 사용을 넘어 지역성과 가치 부여, 안정적 수급체계 구축'
+                ],
+                answer: 2,
+                explanation: '교재 p.79에 따르면 사업 안정기에는 "사업 성장과 관계없이 음식의 진정성·정직성 유지" 및 장기적 지속 가능성 점검이 핵심입니다.'
+            },
+            {
+                id: 28,
+                chapter: '13',
+                page: 'p.75',
+                type: 'subjective',
+                question: '교재 p.75의 ① 「농어촌 MICE 음식점의 장점 4가지」와 ② 「농어촌 MICE 음식점의 개선사항(메뉴판 정비 4요소 포함)」을 서술하시오.',
+                modelAnswer: '① 농어촌 MICE 음식점의 장점 (4가지):\n1. 정감 있는 서비스 (지역주민과의 관계에서 느끼는 정감, 문화적 차이 이해 및 배려)\n2. 양질의 식재료 (지역·인근 생산 신선하고 품질 좋은 식재료 활용)\n3. 지역의 음식과 상품화 (고유 음식문화 바탕 신메뉴·포장상품 개발 및 브랜드 육성)\n4. 위생 (식기·테이블, 식당 주변, 화장실·세면대 철저한 위생·청결 관리)\n\n② 농어촌 MICE 음식점의 개선사항:\n1. 메뉴판 정비: ① 식재료 관련 정보 제공 ② 음식사진 또는 음식모형 활용 ③ 외국어 병기 ④ 음식의 매운 정도 표시\n2. 서비스 개선: 전문적인 서비스교육과 모니터링을 통해 문제점을 파악하고, 필요 시 전문가 컨설팅 활용',
+                explanation: 'p.75의 장점 4가지와 개선사항(메뉴판 정비 + 서비스 개선)을 정확히 정리해 두세요.'
+            },
+            {
+                id: 29,
+                chapter: '13',
+                page: 'p.79~80',
+                type: 'subjective',
+                question: '교재 p.79의 「농어가 MICE 음식관광 사업단계별 성공요인 6가지(사업 시작 전, 초기, 안정기, 운영, 음식, 지역농산물 활용)」를 요약 서술하시오.',
+                modelAnswer: '1. 사업 시작 전: 음식·경영·관광·서비스 지속 학습·연구 및 운영 역량 사전 확보\n2. 사업 초기: 새로운 사업에 대한 지역주민의 부정적 인식 극복\n3. 사업 안정기: 사업 성장과 관계없이 음식의 진정성·정직성 유지, 장기적 지속 가능성 및 규모·영역 확대 검토\n4. 운영: 전문적 경영방식과 서비스마인드 도입, 높은 식재료비 부담 완화방안 마련, 수익구조 관리\n5. 음식: 음식의 진정성 확보 및 음식에 담긴 의미와 가치를 방문객에게 전달\n6. 지역농산물 활용: 단순 사용을 넘어 지역성과 가치 부여, 생산자와 연계한 안정적 수급체계 구축',
+                explanation: 'p.79 도식의 6가지 항목을 단계별로 암기하시면 객관식과 서술형 모두 대비됩니다.'
+            },
+
+            // --- 제14장 (7문항) ---
+            {
+                id: 30,
+                chapter: '14',
+                page: 'p.81',
+                type: 'mcq',
+                question: '교재 p.81 「지역커뮤니티의 개념」에 대한 설명으로 옳지 않은 것은?',
+                options: [
+                    '일정한 지역을 기반으로 주민들이 상호작용하고 관계를 형성하는 지역사회 또는 주민집단을 의미한다.',
+                    '소비, 생산, 노동, 교육, 의료, 여가, 축제 등 주민생활의 다양한 영역과 관련되어 지속적 교류가 이루어진다.',
+                    '농어촌지역의 지역커뮤니티는 실제 지역사회에 거주하는 주민집단을 중심으로 이해한다.',
+                    '농어촌의 지역커뮤니티는 중앙 행정기관이나 특정 영리 목적을 중심으로 구성된 조직과 완전히 동일한 개념이다.'
+                ],
+                answer: 3,
+                explanation: '교재 p.81에 따르면 농어촌지역의 지역커뮤니티는 실제 지역사회에 거주하는 주민집단을 중심으로 이해하며, "행정기관이나 특정 목적을 중심으로 구성된 조직과는 구분된다"고 명시되어 있습니다.'
+            },
+            {
+                id: 31,
+                chapter: '14',
+                page: 'p.82',
+                type: 'mcq',
+                question: '교재 p.82 「농촌지역 커뮤니티의 가능성」 그림에 제시된 4가지 내용에 해당하지 않는 것은?',
+                options: [
+                    '지역 커뮤니티 주민상호간의 생활보장',
+                    '지역 활성화에 적극 가담',
+                    '지속 가능한 개발의 수단',
+                    '외부 대기업 주도의 일방적 개발 추진'
+                ],
+                answer: 3,
+                explanation: '교재 p.82 그림의 4가지는 ①지역 커뮤니티 주민상호간의 생활보장 ②지역 활성화에 적극 가담 ③지속 가능한 개발의 수단 ④지역 주민주체의 지역활성화입니다.'
+            },
+            {
+                id: 32,
+                chapter: '14',
+                page: 'p.83',
+                type: 'mcq',
+                question: '교재 p.83 「농어촌 관광마케팅의 본질」에 대한 설명으로 가장 적절한 것은?',
+                options: [
+                    '공급자가 판매하고 싶은 상품을 일방적으로 밀어내는 판매기술에 국한된다.',
+                    '관광객의 관점과 욕구에서 출발하며, 환경보전과 관광개발의 조화를 이루고 새로운 수요를 창출한다.',
+                    '환경보전보다는 단기적 개발과 이윤 극대화만을 최우선 목표로 삼는다.',
+                    '관광객의 욕구 변화와 무관하게 기존의 고정된 상품만을 유지한다.'
+                ],
+                answer: 1,
+                explanation: '교재 p.83에 따르면 농어촌 관광마케팅의 본질은 공급자 중심이 아니라 "관광객의 관점과 욕구에서 출발"하며 "환경보전과 관광개발이 조화"를 이루도록 하고 "새로운 수요를 창출"하는 것입니다.'
+            },
+            {
+                id: 33,
+                chapter: '14',
+                page: 'p.84',
+                type: 'mcq',
+                question: '교재 p.84 「농어촌 관광상품의 특성」 표의 11가지 구성 요소 중 설명이 틀린 것은?',
+                options: [
+                    '생산과 소비의 동시성: 서비스가 제공되는 동시에 관광객이 이를 소비한다.',
+                    '비저장성: 판매되지 않은 서비스는 저장하기 어렵다.',
+                    '상품의 비이동성: 관광자원과 시설을 다른 장소로 자유롭게 이동할 수 있다.',
+                    '공급의 비탄력성: 관광시설의 공급을 단기간에 조정하기 어렵다.'
+                ],
+                answer: 2,
+                explanation: '「상품의 비이동성」은 관광자원과 시설을 다른 장소로 이동하기 "어렵다"는 특성입니다(p.84).'
+            },
+            {
+                id: 34,
+                chapter: '14',
+                page: 'p.84',
+                type: 'mcq',
+                question: '교재 p.84 「농어촌 관광서비스의 구성(SERVICE)」 표에서 "획일적인 서비스를 반복하기보다 신선하고 혁신적인 서비스를 개발한다"에 해당하는 요소는?',
+                options: [
+                    'R (Revolutionary)',
+                    'V (Valuable)',
+                    'I (Impressive)',
+                    'E (Entertainment)'
+                ],
+                answer: 0,
+                explanation: 'R(Revolutionary): 획일적인 서비스를 반복하기보다 신선하고 혁신적인 서비스를 개발한다. / V(Valuable): 고객·공급자 모두에게 가치와 이익 제공 / I(Impressive): 기쁨과 감동 제공 / E(Entertainment): 진심 환대로 즐거운 경험 제공(p.84).'
+            },
+            {
+                id: 35,
+                chapter: '14',
+                page: 'p.84',
+                type: 'subjective',
+                question: '교재 p.84의 「농어촌 관광서비스의 구성(SERVICE)」 7가지 요소의 영문 이니셜과 의미를 모두 서술하시오.',
+                modelAnswer: '• S (Sincerity, Speed, Smile): 성의 있고 신속하게 서비스를 제공하며 밝은 미소로 고객을 응대한다.\n• E (Energy): 활기 있는 표정과 행동으로 적극적으로 고객을 응대한다.\n• R (Revolutionary): 획일적인 서비스를 반복하기보다 신선하고 혁신적인 서비스를 개발한다.\n• V (Valuable): 서비스는 고객과 공급자 모두에게 가치와 이익을 제공해야 한다.\n• I (Impressive): 고객에게 기쁨과 감동을 제공하여 기억에 남는 서비스를 만든다.\n• C (Communication): 일방적인 서비스 제공보다 고객과의 상호 커뮤니케이션을 중요하게 생각한다.\n• E (Entertainment): 형식적인 인사에 머무르지 않고 고객을 진심으로 환대하여 즐거운 경험을 제공한다.',
+                explanation: 'p.84 하단의 SERVICE 표는 서술형·단답형 출제 가능성이 매우 높습니다.'
+            },
+            {
+                id: 36,
+                chapter: '14',
+                page: 'p.84 & p.87',
+                type: 'subjective',
+                question: '① 「농어촌 관광상품의 특성 11가지(p.84)」와 ② 「지역자원의 홍보내용 핵심(p.87)」을 서술하시오.',
+                modelAnswer: '① 농어촌 관광상품의 특성 (11가지):\n1. 유형성과 무형성의 병존\n2. 복합성\n3. 생산과 소비의 동시성\n4. 비저장성\n5. 유사성과 모방성\n6. 인적 서비스의 중요성\n7. 계절성\n8. 가격체계의 불안정성\n9. 상품의 비이동성\n10. 수요의 탄력성\n11. 공급의 비탄력성\n\n② 지역자원의 홍보내용 핵심:\n지역 고유의 자연경관·생태자원, 전통문화·역사적 스토리텔링, 계절별 지역 농·특산물 및 향토음식, 주민 참여형 체험프로그램, 농어가 민박(숙박) 및 교통·편의시설 정보를 관광객 관점에서 구성하여 온·오프라인 채널로 홍보한다.',
+                explanation: 'p.84 관광상품 특성 11가지 명칭과 의미를 함께 숙지하세요.'
+            }
+        ];
+
+        // =========================================================================
+        // 3. 애플리케이션 상태 관리
+        // =========================================================================
+        let state = {
+            activeTab: 'notes',
+            clozeMode: false,
+            practiceChapter: 'all',
+            practiceType: 'all',
+            userAnswers: {},       // { qId: selectedOptionIndex }
+            revealedSubj: {},      // { qId: true }
+            bookmarkedIds: [],     // [qId, ...]
+            wrongIds: [],          // [qId, ...]
+            mockQuestions: [],
+            mockAnswers: {},       // { qId: selectedOptionIndex }
+            mockTimerSeconds: 3600,
+            mockInterval: null,
+            mockSubmitted: false
+        };
+
+        // 로컬스토리지 로드
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('rural_mice_exam_state_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.userAnswers = parsed.userAnswers || {};
+                    state.revealedSubj = parsed.revealedSubj || {};
+                    state.bookmarkedIds = parsed.bookmarkedIds || [];
+                    state.wrongIds = parsed.wrongIds || [];
+                }
+            } catch (e) {
+                console.error('State load error:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('rural_mice_exam_state_v1', JSON.stringify({
+                    userAnswers: state.userAnswers,
+                    revealedSubj: state.revealedSubj,
+                    bookmarkedIds: state.bookmarkedIds,
+                    wrongIds: state.wrongIds
+                }));
+            } catch (e) {
+                console.error('State save error:', e);
+            }
+            updateHeaderStats();
+        }
+
+        // 토스트 알림
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const label = document.getElementById('toast-message');
+            label.textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2400);
+        }
+
+        // 상단 헤더 통계 업데이트
+        function updateHeaderStats() {
+            const solvedCount = Object.keys(state.userAnswers).length + Object.keys(state.revealedSubj).length;
+            const totalCount = questionBank.length;
+            const pct = Math.round((solvedCount / totalCount) * 100);
+
+            document.getElementById('header-progress-text').textContent = `${solvedCount} / ${totalCount}문항`;
+            document.getElementById('header-progress-bar').style.width = `${pct}%`;
+
+            const combinedSet = new Set([...state.bookmarkedIds, ...state.wrongIds]);
+            document.getElementById('header-bookmark-count').textContent = `${combinedSet.size}개`;
+        }
+
+        // =========================================================================
+        // 4. 탭 전환 로직
+        // =========================================================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+
+            // 탭 버튼 스타일 업데이트
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-md');
+                btn.classList.add('bg-navy-800', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-navy-800', 'text-slate-300');
+                activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-md');
+            }
+
+            // 뷰 전환
+            ['notes', 'practice', 'mock', 'wrong'].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (v === tabName) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+
+            if (tabName === 'practice') renderPracticeQuestions();
+            if (tabName === 'wrong') renderWrongNotes();
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. 모드 1: 핵심 암기노트 렌더링 & 빈칸 뚫기
+        // =========================================================================
+        function renderNotes() {
+            const container = document.getElementById('notes-container');
+            container.innerHTML = studyNotesData.map(ch => `
+                <article id="${ch.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-36">
+                    <div class="bg-navy-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-navy-950 font-extrabold text-xs">${ch.chapter}</span>
+                            <h3 class="font-extrabold text-base sm:text-lg">${ch.title}</h3>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">${ch.badge}</span>
+                    </div>
+                    <div class="p-4 sm:p-6 space-y-6">
+                        ${ch.items.map(item => renderNoteItem(item)).join('')}
+                    </div>
+                </article>
+            `).join('');
+
+            applyClozeState();
+            lucide.createIcons();
+        }
+
+        function renderNoteItem(item) {
+            let bodyHtml = '';
+            if (item.type === 'table') {
+                bodyHtml = `
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-navy-900 border-b border-slate-200">
+                                    ${item.headers.map(h => `<th class="py-2.5 px-3.5 font-extrabold whitespace-nowrap">${h}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${item.rows.map(row => `
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        ${row.map((cell, idx) => `<td class="py-2.5 px-3.5 ${idx === 0 ? 'font-bold text-navy-900 bg-slate-50/50 w-1/4' : 'text-slate-700 leading-relaxed'}">${cell}</td>`).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (item.type === 'list') {
+                bodyHtml = `
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+                        ${item.points.map(pt => `<li class="leading-relaxed flex items-start gap-2"><span class="text-emerald-600 font-bold mt-0.5">•</span><span>${pt}</span></li>`).join('')}
+                    </ul>
+                `;
+            } else if (item.type === 'split') {
+                bodyHtml = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h5 class="text-xs sm:text-sm font-extrabold text-navy-900 mb-2.5 pb-1.5 border-b border-slate-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>${item.leftTitle}
+                            </h5>
+                            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                                ${item.leftPoints.map(pt => `<li class="leading-relaxed">${pt}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="bg-emerald-50/40 p-4 rounded-xl border border-emerald-200/80">
+                            <h5 class="text-xs sm:text-sm font-extrabold text-emerald-950 mb-2.5 pb-1.5 border-b border-emerald-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-navy-900"></span>${item.rightTitle}
+                            </h5>
+                            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                                ${item.rightPoints.map(pt => `<li class="leading-relaxed">${pt}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold text-xs">${item.page}</span>
+                        <h4 class="font-extrabold text-sm sm:text-base text-navy-900">${item.subtitle}</h4>
+                    </div>
+                    ${bodyHtml}
+                </div>
+            `;
+        }
+
+        function toggleClozeMode() {
+            state.clozeMode = !state.clozeMode;
+            const btn = document.getElementById('toggle-cloze-btn');
+            const label = document.getElementById('cloze-btn-label');
+
+            if (state.clozeMode) {
+                btn.classList.remove('bg-navy-900', 'hover:bg-navy-800');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                label.textContent = '핵심 키워드 모두 보기 (빈칸 해제)';
+                showToast('빈칸 암기 모드 활성화! 회색 빈칸을 클릭하면 정답이 보입니다.');
+            } else {
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                btn.classList.add('bg-navy-900', 'hover:bg-navy-800');
+                label.textContent = '핵심 키워드 가리기 (빈칸 암기)';
+            }
+            applyClozeState();
+        }
+
+        function applyClozeState() {
+            document.querySelectorAll('.kw').forEach(el => {
+                if (state.clozeMode) {
+                    el.classList.add('cloze-blank');
+                    el.classList.remove('revealed', 'font-bold', 'text-emerald-700', 'bg-emerald-50', 'px-1', 'rounded');
+                    el.onclick = function() {
+                        this.classList.toggle('revealed');
+                    };
+                } else {
+                    el.classList.remove('cloze-blank', 'revealed');
+                    el.classList.add('font-bold', 'text-emerald-700', 'bg-emerald-50', 'px-1', 'rounded');
+                    el.onclick = null;
+                }
+            });
+        }
+
+        function scrollToChapter(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 6. 모드 2: 예상문제 풀이 렌더링 및 채점
+        // =========================================================================
+        function setPracticeChapter(ch) {
+            state.practiceChapter = ch;
+            document.querySelectorAll('.ch-filter-btn').forEach(btn => {
+                if (btn.dataset.ch === ch) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-700');
+                    btn.classList.add('bg-navy-900', 'text-white');
+                } else {
+                    btn.classList.remove('bg-navy-900', 'text-white');
+                    btn.classList.add('bg-slate-100', 'text-slate-700');
+                }
+            });
+            renderPracticeQuestions();
+        }
+
+        function setPracticeType(type) {
+            state.practiceType = type;
+            document.querySelectorAll('.type-filter-btn').forEach(btn => {
+                if (btn.dataset.type === type) {
+                    btn.classList.remove('bg-slate-100', 'text-slate-600');
+                    btn.classList.add('bg-emerald-600', 'text-white');
+                } else {
+                    btn.classList.remove('bg-emerald-600', 'text-white');
+                    btn.classList.add('bg-slate-100', 'text-slate-600');
+                }
+            });
+            renderPracticeQuestions();
+        }
+
+        function renderPracticeQuestions() {
+            const container = document.getElementById('practice-list');
+            const filtered = questionBank.filter(q => {
+                const chMatch = state.practiceChapter === 'all' || q.chapter === state.practiceChapter;
+                const typeMatch = state.practiceType === 'all' || q.type === state.practiceType;
+                return chMatch && typeMatch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-500 text-sm border border-slate-200">선택한 조건에 해당하는 문항이 없습니다.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((q, idx) => renderQuestionCard(q, idx + 1)).join('');
+            lucide.createIcons();
+        }
+
+        function renderQuestionCard(q, displayNum) {
+            const isBookmarked = state.bookmarkedIds.includes(q.id);
+            const isWrong = state.wrongIds.includes(q.id);
+
+            let interactiveArea = '';
+
+            if (q.type === 'mcq') {
+                const userSelected = state.userAnswers[q.id];
+                const isAnswered = userSelected !== undefined;
+
+                interactiveArea = `
+                    <div class="space-y-2 mt-3">
+                        ${q.options.map((opt, oIdx) => {
+                            let btnClass = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+                            let badgeClass = 'bg-slate-100 text-slate-600';
+                            let iconHtml = '';
+
+                            if (isAnswered) {
+                                if (oIdx === q.answer) {
+                                    btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+                                    badgeClass = 'bg-emerald-600 text-white';
+                                    iconHtml = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>`;
+                                } else if (oIdx === userSelected && userSelected !== q.answer) {
+                                    btnClass = 'border-rose-400 bg-rose-50 text-rose-900';
+                                    badgeClass = 'bg-rose-500 text-white';
+                                    iconHtml = `<i data-lucide="x-circle" class="w-4 h-4 text-rose-500 shrink-0"></i>`;
+                                } else {
+                                    btnClass = 'border-slate-200 bg-slate-50/50 text-slate-400';
+                                }
+                            }
+
+                            return `
+                                <button onclick="handleSelectMcq(${q.id}, ${oIdx})" class="w-full text-left p-3 sm:p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 text-xs sm:text-sm ${btnClass}">
+                                    <div class="flex items-start gap-2.5">
+                                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${badgeClass}">${oIdx + 1}</span>
+                                        <span class="leading-relaxed">${opt}</span>
+                                    </div>
+                                    ${iconHtml}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    ${isAnswered ? `
+                        <div class="mt-4 p-4 rounded-xl bg-navy-900 text-slate-100 text-xs sm:text-sm space-y-1.5">
+                            <div class="flex items-center gap-2 font-extrabold ${userSelected === q.answer ? 'text-emerald-400' : 'text-rose-400'}">
+                                <span>${userSelected === q.answer ? '정답입니다!' : `오답입니다. (정답: ${q.answer + 1}번)`}</span>
+                                <span class="text-xs font-normal text-slate-400">| 교재 ${q.page}</span>
+                            </div>
+                            <p class="text-slate-300 leading-relaxed">${q.explanation}</p>
+                        </div>
+                    ` : ''}
+                `;
+            } else {
+                // 단답·서술형
+                const isRevealed = !!state.revealedSubj[q.id];
+                interactiveArea = `
+                    <div class="mt-3 space-y-3">
+                        <textarea placeholder="시험장에 있다고 생각하고 핵심 키워드를 직접 타이핑해 보세요..." rows="2" class="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500 bg-slate-50/50"></textarea>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="toggleSubjectiveAnswer(${q.id})" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                                <i data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="w-4 h-4 text-emerald-400"></i>
+                                <span>${isRevealed ? '모범답안 숨기기' : '모범답안 & 해설 확인'}</span>
+                            </button>
+                            ${isRevealed ? `
+                                <button onclick="markSubjectiveWrong(${q.id})" class="px-3.5 py-2 rounded-xl border ${isWrong ? 'bg-rose-50 border-rose-300 text-rose-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'} font-bold text-xs transition">
+                                    ${isWrong ? '✓ 오답노트 등록됨' : '+ 암기 부족 (오답노트 추가)'}
+                                </button>
+                            ` : ''}
+                        </div>
+                        ${isRevealed ? `
+                            <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-extrabold text-emerald-800 flex items-center gap-1">
+                                        <i data-lucide="check-circle" class="w-4 h-4"></i> 교재 원문 기반 모범답안 (${q.page})
+                                    </span>
+                                </div>
+                                <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-navy-900 font-semibold leading-relaxed bg-white p-3.5 rounded-lg border border-emerald-200/80">${q.modelAnswer}</pre>
+                                <p class="text-xs text-emerald-900/80 pt-1"><strong>출제 포인트:</strong> ${q.explanation}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border ${isWrong ? 'border-rose-200' : 'border-slate-200'} transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-navy-900 text-white font-extrabold text-xs">Q${displayNum}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-xs">제${q.chapter}장</span>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-bold text-xs">${q.page}</span>
+                            <span class="px-2 py-0.5 rounded-md ${q.type === 'mcq' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'} font-bold text-xs">
+                                ${q.type === 'mcq' ? '객관식' : '서술·단답형'}
+                            </span>
+                        </div>
+                        <button onclick="toggleBookmark(${q.id})" class="p-1.5 rounded-lg border ${isBookmarked ? 'bg-amber-50 border-amber-300 text-amber-500' : 'border-slate-200 text-slate-400 hover:text-amber-500'} transition" title="북마크 저장">
+                            <i data-lucide="star" class="w-4 h-4 ${isBookmarked ? 'fill-amber-400' : ''}"></i>
+                        </button>
+                    </div>
+                    <h3 class="font-bold text-sm sm:text-base text-navy-900 mt-3 leading-snug">${q.question}</h3>
+                    ${interactiveArea}
+                </div>
+            `;
+        }
+
+        function handleSelectMcq(qId, optionIdx) {
+            const q = questionBank.find(item => item.id === qId);
+            if (!q) return;
+
+            state.userAnswers[qId] = optionIdx;
+            if (optionIdx !== q.answer) {
+                if (!state.wrongIds.includes(qId)) state.wrongIds.push(qId);
+            } else {
+                state.wrongIds = state.wrongIds.filter(id => id !== qId);
+            }
+            saveState();
+            if (state.activeTab === 'practice') renderPracticeQuestions();
+            if (state.activeTab === 'wrong') renderWrongNotes();
+        }
+
+        function toggleSubjectiveAnswer(qId) {
+            state.revealedSubj[qId] = !state.revealedSubj[qId];
+            saveState();
+            if (state.activeTab === 'practice') renderPracticeQuestions();
+            if (state.activeTab === 'wrong') renderWrongNotes();
+        }
+
+        function markSubjectiveWrong(qId) {
+            if (state.wrongIds.includes(qId)) {
+                state.wrongIds = state.wrongIds.filter(id => id !== qId);
+                showToast('오답노트에서 제거되었습니다.');
+            } else {
+                state.wrongIds.push(qId);
+                showToast('오답노트에 추가되었습니다.');
+            }
+            saveState();
+            if (state.activeTab === 'practice') renderPracticeQuestions();
+            if (state.activeTab === 'wrong') renderWrongNotes();
+        }
+
+        function toggleBookmark(qId) {
+            if (state.bookmarkedIds.includes(qId)) {
+                state.bookmarkedIds = state.bookmarkedIds.filter(id => id !== qId);
+                showToast('북마크가 해제되었습니다.');
+            } else {
+                state.bookmarkedIds.push(qId);
+                showToast('중요 문제 북마크에 저장되었습니다.');
+            }
+            saveState();
+            if (state.activeTab === 'practice') renderPracticeQuestions();
+            if (state.activeTab === 'wrong') renderWrongNotes();
+        }
+
+        function resetPracticeAnswers() {
+            state.userAnswers = {};
+            state.revealedSubj = {};
+            saveState();
+            renderPracticeQuestions();
+            showToast('문제 풀이 기록이 초기화되었습니다.');
+        }
+
+        // =========================================================================
+        // 7. 모드 3: 실전 모의고사 (타이머 60분 + 20문항 랜덤)
+        // =========================================================================
+        function startMockExam() {
+            // 객관식 위주 + 핵심 서술형 포함 20문항 무작위 추출
+            const mcqPool = questionBank.filter(q => q.type === 'mcq');
+            const subjPool = questionBank.filter(q => q.type === 'subjective');
+
+            const shuffledMcq = [...mcqPool].sort(() => Math.random() - 0.5).slice(0, 16);
+            const shuffledSubj = [...subjPool].sort(() => Math.random() - 0.5).slice(0, 4);
+
+            state.mockQuestions = [...shuffledMcq, ...shuffledSubj].sort((a, b) => Number(a.chapter) - Number(b.chapter));
+            state.mockAnswers = {};
+            state.mockSubmitted = false;
+            state.mockTimerSeconds = 3600; // 60분
+
+            document.getElementById('mock-intro').classList.add('hidden');
+            document.getElementById('mock-result').classList.add('hidden');
+            document.getElementById('mock-active').classList.remove('hidden');
+
+            renderMockQuestions();
+            startMockTimer();
+            lucide.createIcons();
+        }
+
+        function startMockTimer() {
+            clearInterval(state.mockInterval);
+            updateTimerDisplay();
+            state.mockInterval = setInterval(() => {
+                state.mockTimerSeconds--;
+                updateTimerDisplay();
+                if (state.mockTimerSeconds <= 0) {
+                    clearInterval(state.mockInterval);
+                    submitMockExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.mockTimerSeconds / 60);
+            const secs = state.mockTimerSeconds % 60;
+            document.getElementById('mock-timer').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function renderMockQuestions() {
+            const container = document.getElementById('mock-questions-list');
+            container.innerHTML = state.mockQuestions.map((q, idx) => {
+                const selected = state.mockAnswers[q.id];
+                if (q.type === 'mcq') {
+                    return `
+                        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="flex items-center gap-2 mb-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-navy-900 text-white font-extrabold text-xs">문항 ${idx + 1}</span>
+                                <span class="text-xs font-bold text-slate-500">제${q.chapter}장 (${q.page}) · 객관식 (5점)</span>
+                            </div>
+                            <h4 class="font-bold text-sm sm:text-base text-navy-900 mb-3">${q.question}</h4>
+                            <div class="space-y-2">
+                                ${q.options.map((opt, oIdx) => `
+                                    <button onclick="selectMockOption(${q.id}, ${oIdx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-start gap-2.5 ${selected === oIdx ? 'border-emerald-600 bg-emerald-50 text-emerald-950 font-bold' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
+                                        <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected === oIdx ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'}">${oIdx + 1}</span>
+                                        <span>${opt}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                            <div class="flex items-center gap-2 mb-2.5">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-amber-600 text-white font-extrabold text-xs">문항 ${idx + 1}</span>
+                                <span class="text-xs font-bold text-slate-500">제${q.chapter}장 (${q.page}) · 서술형 (5점)</span>
+                            </div>
+                            <h4 class="font-bold text-sm sm:text-base text-navy-900 mb-3">${q.question}</h4>
+                            <textarea oninput="inputMockSubjective(${q.id}, this.value)" placeholder="서술형 답안을 작성하세요 (제출 후 모범답안과 비교 채점됩니다)..." rows="3" class="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-emerald-500">${selected || ''}</textarea>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        function selectMockOption(qId, oIdx) {
+            state.mockAnswers[qId] = oIdx;
+            updateMockAnsweredCount();
+            renderMockQuestions();
+        }
+
+        function inputMockSubjective(qId, val) {
+            if (val.trim().length > 0) state.mockAnswers[qId] = val;
+            else delete state.mockAnswers[qId];
+            updateMockAnsweredCount();
+        }
+
+        function updateMockAnsweredCount() {
+            document.getElementById('mock-answered-count').textContent = Object.keys(state.mockAnswers).length;
+        }
+
+        function submitMockExam() {
+            clearInterval(state.mockInterval);
+            state.mockSubmitted = true;
+
+            let score = 0;
+            const chapterStats = {
+                '9': { name: '9장 MICE운영', total: 0, correct: 0 },
+                '10': { name: '10장 문화·축제', total: 0, correct: 0 },
+                '11': { name: '11장 숙박·민박', total: 0, correct: 0 },
+                '12': { name: '12장 전시판매', total: 0, correct: 0 },
+                '13': { name: '13장 음식관광', total: 0, correct: 0 },
+                '14': { name: '14장 마케팅', total: 0, correct: 0 }
+            };
+
+            const reviewHtml = state.mockQuestions.map((q, idx) => {
+                chapterStats[q.chapter].total++;
+                let isCorrect = false;
+
+                if (q.type === 'mcq') {
+                    isCorrect = state.mockAnswers[q.id] === q.answer;
+                    if (isCorrect) {
+                        score += 5;
+                        chapterStats[q.chapter].correct++;
+                    } else {
+                        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+                    }
+                } else {
+                    // 서술형은 작성 여부에 따라 부분/정답 처리 후 모범답안 제공
+                    const ansText = (state.mockAnswers[q.id] || '').trim();
+                    isCorrect = ansText.length >= 10;
+                    if (isCorrect) {
+                        score += 5;
+                        chapterStats[q.chapter].correct++;
+                    } else {
+                        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+                    }
+                }
+
+                return `
+                    <div class="p-4 rounded-xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'} space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                                문항 ${idx + 1} (제${q.chapter}장 · ${q.page}) — ${isCorrect ? '정답 (+5점)' : '오답/미흡 (오답노트 자동저장)'}
+                            </span>
+                        </div>
+                        <p class="font-bold text-xs sm:text-sm text-navy-900">${q.question}</p>
+                        ${q.type === 'mcq' ? `
+                            <div class="text-xs text-slate-700">
+                                • 내 선택: <strong>${state.mockAnswers[q.id] !== undefined ? (state.mockAnswers[q.id] + 1) + '번' : '미응답'}</strong> /
+                                정답: <strong class="text-emerald-700">${q.answer + 1}번 (${q.options[q.answer]})</strong>
+                            </div>
+                        ` : `
+                            <div class="text-xs bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                                <div class="text-slate-500">내 답안: ${state.mockAnswers[q.id] || '(미작성)'}</div>
+                                <div class="text-emerald-800 font-bold whitespace-pre-wrap pt-1 border-t border-slate-100">모범답안:\n${q.modelAnswer}</div>
+                            </div>
+                        `}
+                        <p class="text-xs text-slate-600">${q.explanation}</p>
+                    </div>
+                `;
+            }).join('');
+
+            saveState();
+
+            document.getElementById('mock-active').classList.add('hidden');
+            const resultEl = document.getElementById('mock-result');
+            resultEl.classList.remove('hidden');
+
+            resultEl.innerHTML = `
+                <div class="bg-navy-900 text-white p-6 sm:p-8 rounded-2xl shadow-lg text-center space-y-3">
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">모의고사 채점 완료</span>
+                    <div class="text-4xl sm:text-5xl font-black text-emerald-400">${score}점 <span class="text-lg font-normal text-slate-400">/ 100점</span></div>
+                    <p class="text-xs sm:text-sm text-slate-300">틀리거나 미흡한 문항은 <strong>[4. 오답·취약 암기장]</strong>에 자동 저장되었습니다.</p>
+                    <div class="pt-2">
+                        <button onclick="startMockExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
+                            새로운 세트로 다시 응시하기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 단원별 취약점 분석 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-extrabold text-sm sm:text-base text-navy-900">단원별 성취도 분석 리포트</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        ${Object.values(chapterStats).map(st => {
+                            const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+                            return `
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                    <div class="text-xs font-bold text-slate-600">${st.name}</div>
+                                    <div class="text-base font-extrabold ${pct >= 70 ? 'text-emerald-600' : 'text-rose-600'} mt-0.5">
+                                        ${st.correct} / ${st.total} (${pct}%)
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- 전체 문항 해설 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="font-extrabold text-sm sm:text-base text-navy-900">문항별 상세 채점 및 해설</h3>
+                    <div class="space-y-3">${reviewHtml}</div>
+                </div>
+            `;
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 8. 모드 4: 나만의 오답 & 취약점 집중 암기장
+        // =========================================================================
+        function renderWrongNotes() {
+            const container = document.getElementById('wrong-list');
+            const targetIds = new Set([...state.wrongIds, ...state.bookmarkedIds]);
+            const list = questionBank.filter(q => targetIds.has(q.id));
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-extrabold text-navy-900 text-base">저장된 오답 및 북마크 문항이 없습니다!</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">예상문제 풀이에서 틀린 문제나 별표(★)를 누른 문제가 이곳에 자동으로 모입니다.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = list.map((q, idx) => renderQuestionCard(q, idx + 1)).join('');
+            lucide.createIcons();
+        }
+
+        function clearWrongNotes() {
+            state.wrongIds = [];
+            state.bookmarkedIds = [];
+            saveState();
+            renderWrongNotes();
+            showToast('오답 및 북마크 목록이 모두 비워졌습니다.');
+        }
+
+        // =========================================================================
+        // 초기화
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderNotes();
+            updateHeaderStats();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
